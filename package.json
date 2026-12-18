@@ -1,0 +1,54 @@
+{
+  "name": "fly-export",
+  "version": "0.1.0",
+  "description": "Read-only export of a Fly.io app: readable inventory of process groups, Postgres, volumes, domains and variable names, a docker-compose draft for moving it to another host, and fly.toml rebuilt from the Machines API. CLI and MCP server.",
+  "scripts": {
+    "test": "node test/run.mjs && node test/mcp-smoke.mjs"
+  },
+  "keywords": [
+    "fly",
+    "fly.io",
+    "flyio",
+    "fly.toml",
+    "migration",
+    "docker-compose",
+    "inventory",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "paas",
+    "eu-cloud"
+  ],
+  "author": "MoveInfra (https://moveinfra.eu)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "paas-export-core": "github:moveinfra/paas-export-core#v0.1.0"
+  },
+  "bin": {
+    "fly-export": "cli.mjs",
+    "fly-export-mcp": "mcp.mjs"
+  },
+  "files": [
+    "lib.mjs",
+    "cli.mjs",
+    "mcp.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "mcpName": "io.github.moveinfra/fly-export",
+  "homepage": "https://github.com/moveinfra/fly-export#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moveinfra/fly-export.git"
+  },
+  "bugs": {
+    "url": "https://github.com/moveinfra/fly-export/issues"
+  },
+  "devDependencies": {
+    "smol-toml": "^1.9.1"
+  }
+}

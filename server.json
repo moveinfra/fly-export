@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.moveinfra/fly-export",
+  "title": "Fly.io Export",
+  "description": "Read-only Fly.io app inventory, a docker-compose draft to move it elsewhere, and fly.toml.",
+  "repository": {
+    "url": "https://github.com/moveinfra/fly-export",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/moveinfra/fly-export",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "fly-export",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "FLY_API_TOKEN",
+          "description": "Fly.io API token (fly tokens create readonly). Read-only use.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "FLY_ORG",
+          "description": "Organization slug whose apps are listed (default: the token's organization, else personal).",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

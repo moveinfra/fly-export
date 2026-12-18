@@ -1,0 +1,46 @@
+# Push a tag vX.Y.Z to publish that version to npm and the MCP registry.
+# No secrets: npm trusts this workflow (Trusted Publisher on npmjs.com), the MCP registry trusts GitHub OIDC.
+# Bump the version in package.json and server.json first: the job stops if they differ from the tag.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Check versions match the tag
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          node -e '
+            const v = process.argv[1];
+            const pkg = require("./package.json"), srv = require("./server.json");
+            const all = { "package.json": pkg.version, "server.json": srv.version, "server.json package": srv.packages[0].version };
+            const bad = Object.entries(all).filter(([, x]) => x !== v);
+            if (bad.length) { console.error(`Tag ${v} but`, Object.fromEntries(bad)); process.exit(1); }
+          ' "$v"
+      - run: npm ci
+      - run: npm test
+      - name: Publish to npm
+        run: npm publish --access public --provenance
+      - name: Publish to the MCP registry
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          for i in $(seq 1 30); do
+            [ "$(npm view "fly-export@$v" version 2>/dev/null)" = "$v" ] && break
+            sleep 20
+          done
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
