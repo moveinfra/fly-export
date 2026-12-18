@@ -10,12 +10,13 @@ send({ method: 'notifications/initialized' });
 send({ id: 2, method: 'tools/list' });
 send({ id: 3, method: 'tools/call', params: { name: 'fly_inventory', arguments: { projectId: 'shop-web' } } });
 send({ id: 4, method: 'tools/call', params: { name: 'fly_compose', arguments: { projectId: 'shop-web' } } });
+send({ id: 7, method: 'tools/call', params: { name: 'fly_config_files', arguments: { projectId: 'shop-web' } } });
 send({ id: 5, method: 'tools/call', params: { name: 'fly_projects', arguments: { } } });
 await new Promise((r) => setTimeout(r, 4000));
 const tools = got[2].result.tools.map((t) => t.name);
 console.log('tools:', tools.join(', '));
-let bad = tools.join() !== 'fly_projects,fly_inventory,fly_compose'; // no terraform tool: Fly.io has no provider
-for (const id of [3, 4, 5]) {
+let bad = tools.join() !== 'fly_projects,fly_inventory,fly_compose,fly_config_files'; // no terraform tool: Fly.io has no provider; fly.toml via fly_config_files
+for (const id of [3, 4, 5, 7]) {
   const r = got[id]?.result; const t = r?.content?.[0]?.text || '';
   const leak = /FAKE0secret0value0for0tests|hunter2/.test(t);
   if (!r || r.isError || leak || !t) bad = true;
